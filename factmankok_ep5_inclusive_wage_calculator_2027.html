@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[팩트만콕 공식 계산기] 포괄임금제 추가 수당·차액 계산기 (2027년 기준)</title>
+    <meta name="author" content="팩트만콕 (blog.naver.com/facts_only)">
+    <meta name="description" content="2027년 최저임금(10,700원) 기준 포괄임금제·고정연장수당 계약 시 내 실제 야근·휴일근로 수당과 비교해 미지급 차액이 있는지 10초 만에 계산해 보세요. © 팩트만콕">
+    <meta property="og:title" content="[팩트만콕 전용 계산기] 2027년 포괄임금제 추가 수당·차액 계산기">
+    <meta property="og:description" content="계약서상 고정연장수당과 실제 일한 시간(연장·야간·휴일)을 비교해 더 받아야 할 차액을 자동 진단! (blog.naver.com/facts_only)">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://facts-only-calc.github.io/inclusive-2027/factmankok_ep5_inclusive_wage_calculator_2027.html">
+    <meta property="og:image" content="https://facts-only-calc.github.io/inclusive-2027/og_inclusive_2027.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2b6cb0;
+            --accent: #d97706;
+            --accent-bg: #fef3c7;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+            --safe: #15803d;
+            --safe-bg: #dcfce7;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+            padding: 16px;
+        }
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .brand-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #fff;
+            padding: 24px 22px;
+            text-align: center;
+        }
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .brand-header h1 {
+            font-size: 21px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: -0.4px;
+        }
+        .brand-header p {
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+        .main-body {
+            padding: 22px;
+        }
+        .mode-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+        .mode-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px 8px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--muted);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .mode-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .quick-fill {
+            font-size: 12px;
+            color: var(--primary-light);
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.15s ease;
+        }
+        .quick-fill:hover {
+            background: #dbeafe;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 540px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #334155;
+        }
+        label span.sub {
+            font-weight: 500;
+            color: var(--muted);
+            font-size: 11.5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            background: #fff;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.12);
+        }
+        .helper-text {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        .hourly-preview {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .hourly-preview strong {
+            color: var(--primary);
+            font-size: 16px;
+        }
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 18px 0;
+        }
+        .result-card {
+            background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+            border: 1.5px solid #bfdbfe;
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 8px;
+        }
+        .result-top {
+            text-align: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #dbeafe;
+        }
+        .result-top .label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary-light);
+        }
+        .result-top .total-amount {
+            font-size: 30px;
+            font-weight: 900;
+            color: #0f172a;
+            margin: 4px 0;
+            letter-spacing: -0.5px;
+        }
+        .result-top .total-amount.deficit {
+            color: var(--danger);
+        }
+        .result-top .total-amount.covered {
+            color: var(--safe);
+        }
+        .result-top .sub-info {
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+        .breakdown-list {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            border: 1px solid #e2e8f0;
+        }
+        .breakdown-item .val {
+            font-weight: 800;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 6px;
+            background: #e0e7ff;
+            color: #1e40af;
+        }
+        .tag.warn {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+        .tag.ok {
+            background: var(--safe-bg);
+            color: var(--safe);
+        }
+        .fact-diagnosis {
+            margin-top: 14px;
+            background: var(--accent-bg);
+            border-left: 4px solid var(--accent);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #78350f;
+        }
+        .fact-diagnosis.alert {
+            background: var(--danger-bg);
+            border-left-color: var(--danger);
+            color: #7f1d1d;
+        }
+        .fact-diagnosis strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13.5px;
+        }
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        @media (max-width: 480px) {
+            .action-row { grid-template-columns: 1fr; }
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.15s ease;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn-copy {
+            background: #0f172a;
+            color: #fff;
+        }
+        .btn-blog {
+            background: #03c75a;
+            color: #fff;
+        }
+        .related-box {
+            margin-top: 22px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            background: #fff;
+        }
+        .related-box h3 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .related-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .related-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .related-link:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+        .related-link span.ep {
+            color: var(--primary-light);
+            font-weight: 800;
+            margin-right: 6px;
+        }
+        .cc-footer {
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            padding: 18px 22px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .cc-badges {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            font-weight: 700;
+            color: #475569;
+        }
+        .cc-pill {
+            border: 1.5px solid #94a3b8;
+            border-radius: 999px;
+            padding: 1px 7px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .cc-footer a {
+            color: var(--primary-light);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.92);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+            z-index: 999;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="brand-header">
+        <div class="brand-badge">🐻‍❄️ 팩트만콕 공식 시뮬레이터 · EP. 5 연동</div>
+        <h1>포괄임금제 추가 수당·차액 계산기</h1>
+        <p>고정연장수당 계약 시 실제 일한 시간과 비교 · 2027년 최저시급 팩트체크</p>
+    </div>
+
+    <div class="main-body">
+        <div class="mode-tabs">
+            <button type="button" class="mode-btn active" id="btnSplitMode" onclick="setMode('split')">① 고정연장수당이 분리 표기된 경우</button>
+            <button type="button" class="mode-btn" id="btnLumpMode" onclick="setMode('lump')">② 월급에 통째로 섞인 경우(역산)</button>
+        </div>
+
+        <div class="section-title">
+            <span>1. 근로계약서 임금 기준 입력</span>
+            <button type="button" class="quick-fill" onclick="applyMinWagePreset()">2027 최저임금 기준 예시</button>
+        </div>
+
+        <div id="splitInputArea">
+            <div class="grid-2">
+                <div class="input-group">
+                    <label for="baseMonthly">월 기본 통상임금 (원) <span class="sub">기본급+고정수당+정기상여÷12</span></label>
+                    <input type="number" id="baseMonthly" value="2236300" min="0" step="10000" oninput="calculate()">
+                    <div class="helper-text">고정연장수당을 제외한 순수 통상임금</div>
+                </div>
+                <div class="input-group">
+                    <label for="fixedOtPay">월 고정연장수당 (원) <span class="sub">명세서 기재액</span></label>
+                    <input type="number" id="fixedOtPay" value="300000" min="0" step="10000" oninput="calculate()">
+                    <div class="helper-text">계약서·명세서에 고정으로 찍히는 수당</div>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label for="monthlyHours">월 소정근로시간 <span class="sub">주 40시간=209시간</span></label>
+                    <select id="monthlyHours" onchange="syncHours('split')">
+                        <option value="209" selected>209시간 (주 40시간 + 주휴 8시간)</option>
+                        <option value="226">226시간 (토요일 4시간 유급 포함)</option>
+                        <option value="243">243시간 (토요일 8시간 유급 포함)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="workplaceSize">사업장 상시 근로자 수</label>
+                    <select id="workplaceSize" onchange="syncSize('split')">
+                        <option value="over5" selected>5인 이상 사업장 (가산 1.5배)</option>
+                        <option value="under5">5인 미만 사업장 (가산 미적용 1.0배)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div id="lumpInputArea" style="display:none;">
+            <div class="grid-2">
+                <div class="input-group">
+                    <label for="totalContractPay">월 포괄임금 총액 (원) <span class="sub">세전 월급 합계</span></label>
+                    <input type="number" id="totalContractPay" value="2700000" min="0" step="10000" oninput="calculate()">
+                    <div class="helper-text">연장수당이 포함됐다는 전체 월급액</div>
+                </div>
+                <div class="input-group">
+                    <label for="contractOtHours">계약상 월 고정연장 시간 <span class="sub">약정 시간</span></label>
+                    <input type="number" id="contractOtHours" value="20" min="0" step="1" oninput="calculate()">
+                    <div class="helper-text">예: 주 5시간 연장 약정 시 월 약 21.7시간</div>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="input-group">
+                    <label for="monthlyHoursLump">월 소정근로시간 <span class="sub">주 40시간=209시간</span></label>
+                    <select id="monthlyHoursLump" onchange="syncHours('lump')">
+                        <option value="209" selected>209시간 (주 40시간 + 주휴 8시간)</option>
+                        <option value="226">226시간 (토요일 4시간 유급 포함)</option>
+                        <option value="243">243시간 (토요일 8시간 유급 포함)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="workplaceSizeLump">사업장 상시 근로자 수</label>
+                    <select id="workplaceSizeLump" onchange="syncSize('lump')">
+                        <option value="over5" selected>5인 이상 사업장 (가산 1.5배)</option>
+                        <option value="under5">5인 미만 사업장 (가산 미적용 1.0배)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="hourly-preview">
+            <span>환산된 내 통상시급 / 약정 인정 연장시간</span>
+            <strong id="hourlyAndCapText">10,700원 · 연장 18.7시간분</strong>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-title">
+            <span>2. 이번 달 실제 추가 근무시간 입력</span>
+        </div>
+
+        <div class="grid-2">
+            <div class="input-group">
+                <label for="actualOtHours">실제 연장근로 시간 <span class="sub">월 합계</span></label>
+                <input type="number" id="actualOtHours" value="28" min="0" step="0.5" oninput="calculate()">
+                <div class="helper-text">1일 8시간·주 40시간 초과 근무 합계</div>
+            </div>
+            <div class="input-group">
+                <label for="actualNightHours">실제 야간근로 시간 <span class="sub">22:00~06:00</span></label>
+                <input type="number" id="actualNightHours" value="4" min="0" step="0.5" oninput="calculate()">
+                <div class="helper-text">별도 약정 없으면 0.5배 추가 청구 대상</div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="input-group">
+                <label for="actualHol8Hours">실제 휴일근로 (8시간 이내) <span class="sub">월 합계</span></label>
+                <input type="number" id="actualHol8Hours" value="0" min="0" step="0.5" oninput="calculate()">
+                <div class="helper-text">주휴일·공휴일 근무 (1.5배)</div>
+            </div>
+            <div class="input-group">
+                <label for="actualHolOver8Hours">실제 휴일근로 (8시간 초과분) <span class="sub">월 합계</span></label>
+                <input type="number" id="actualHolOver8Hours" value="0" min="0" step="0.5" oninput="calculate()">
+                <div class="helper-text">휴일 8시간 초과 근무 (2.0배)</div>
+            </div>
+        </div>
+
+        <div class="result-card">
+            <div class="result-top">
+                <div class="label" id="resultStatusLabel">고정수당 초과분 · 추가 청구 가능 예상 차액</div>
+                <div class="total-amount deficit" id="diffAmount">+170,800원</div>
+                <div class="sub-info" id="resultSubInfo">실제 법정 추가수당 - 기지급 고정연장수당 기준</div>
+            </div>
+
+            <div class="breakdown-list">
+                <div class="breakdown-item">
+                    <span><span class="tag">법정 기준</span>실제 근무 기준 받아야 할 총 수당</span>
+                    <span class="val" id="actualTotalPay">470,800원</span>
+                </div>
+                <div class="breakdown-item">
+                    <span><span class="tag ok">기지급분</span>계약상 포함된 고정연장수당</span>
+                    <span class="val" id="includedOtPay">300,000원</span>
+                </div>
+                <div class="breakdown-item">
+                    <span><span class="tag warn">시간 비교</span>약정 한도 vs 실제 연장근로</span>
+                    <span class="val" id="hoursCompareText">약정 18.7h vs 실제 28h</span>
+                </div>
+            </div>
+
+            <div class="fact-diagnosis" id="diagnosisBox">
+                <strong>💡 팩트만콕 포괄임금제 체크포인트</strong>
+                <span id="diagnosisText">계산 중...</span>
+            </div>
+
+            <div class="action-row">
+                <button type="button" class="btn btn-copy" onclick="copyResult()">📋 계산 결과 복사 (출처 포함)</button>
+                <a href="https://blog.naver.com/facts_only/224481053059" target="_blank" rel="noopener" class="btn btn-blog">📖 EP. 5 본문 팩트체크 보기</a>
+            </div>
+        </div>
+
+        <div class="related-box">
+            <h3>📚 포괄임금제·수당 정산 시 함께 확인해야 할 시리즈</h3>
+            <div class="related-links">
+                <a href="https://blog.naver.com/facts_only/224481053059" target="_blank" rel="noopener" class="related-link">
+                    <span><span class="ep">[EP. 5]</span>포괄임금제라 추가 수당을 안 준다고 할 때 확인 기준</span>
+                    <span>→</span>
+                </a>
+                <a href="https://blog.naver.com/facts_only/224478395631" target="_blank" rel="noopener" class="related-link">
+                    <span><span class="ep">[EP. 1]</span>연장·야간·휴일근로 수당 계산법 및 법정 가산수당 팩트체크</span>
+                    <span>→</span>
+                </a>
+                <a href="https://blog.naver.com/facts_only/224482428695" target="_blank" rel="noopener" class="related-link">
+                    <span><span class="ep">[EP. 6]</span>지각·조퇴·결근 시 급여 공제 기준 팩트체크</span>
+                    <span>→</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="cc-footer">
+        <div class="cc-badges">
+            <span class="cc-pill">CC BY-NC-ND</span>
+            <span>저작자표시 · 비영리 · 변경금지</span>
+        </div>
+        <div>
+            © 2027 <strong>팩트만콕</strong> (<a href="https://blog.naver.com/facts_only" target="_blank" rel="noopener">blog.naver.com/facts_only</a>) · 본 계산기 및 산출 구조의 무단 복제·수정·상업적 이용을 금합니다.
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast">계산 결과가 클립보드에 복사되었습니다!</div>
+
+<script>
+    const MIN_WAGE_2027 = 10700;
+    const MIN_MONTHLY_2027 = 2236300;
+    const MIN_LUMP_20H_2027 = 2557300; // 10,700 * (209 + 20 * 1.5)
+    let currentMode = 'split';
+    let lastSummaryText = '';
+
+    function setMode(mode) {
+        currentMode = mode;
+        document.getElementById('btnSplitMode').classList.toggle('active', mode === 'split');
+        document.getElementById('btnLumpMode').classList.toggle('active', mode === 'lump');
+        document.getElementById('splitInputArea').style.display = mode === 'split' ? 'block' : 'none';
+        document.getElementById('lumpInputArea').style.display = mode === 'lump' ? 'block' : 'none';
+        calculate();
+    }
+
+    function syncSize(source) {
+        const val = source === 'split'
+            ? document.getElementById('workplaceSize').value
+            : document.getElementById('workplaceSizeLump').value;
+        document.getElementById('workplaceSize').value = val;
+        document.getElementById('workplaceSizeLump').value = val;
+        calculate();
+    }
+
+    function syncHours(source) {
+        const val = source === 'split'
+            ? document.getElementById('monthlyHours').value
+            : document.getElementById('monthlyHoursLump').value;
+        document.getElementById('monthlyHours').value = val;
+        document.getElementById('monthlyHoursLump').value = val;
+        calculate();
+    }
+
+    function applyMinWagePreset() {
+        document.getElementById('baseMonthly').value = MIN_MONTHLY_2027;
+        document.getElementById('fixedOtPay').value = 300000;
+        document.getElementById('monthlyHours').value = '209';
+        document.getElementById('totalContractPay').value = MIN_LUMP_20H_2027;
+        document.getElementById('contractOtHours').value = 20;
+        document.getElementById('monthlyHoursLump').value = '209';
+        calculate();
+    }
+
+    function safePositive(val) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+
+    function calculate() {
+        let hourly = 0;
+        let fixedOtPay = 0;
+        let size = 'over5';
+        let coveredOtHours = 0;
+
+        if (currentMode === 'split') {
+            const baseMonthly = safePositive(document.getElementById('baseMonthly').value);
+            fixedOtPay = safePositive(document.getElementById('fixedOtPay').value);
+            const mHours = safePositive(document.getElementById('monthlyHours').value) || 209;
+            size = document.getElementById('workplaceSize').value;
+
+            hourly = mHours > 0 ? (baseMonthly / mHours) : 0;
+            const otMult = size === 'over5' ? 1.5 : 1.0;
+            coveredOtHours = (hourly * otMult) > 0 ? (fixedOtPay / (hourly * otMult)) : 0;
+        } else {
+            const totalPay = safePositive(document.getElementById('totalContractPay').value);
+            const contractOtH = safePositive(document.getElementById('contractOtHours').value);
+            const mHours = safePositive(document.getElementById('monthlyHoursLump').value) || 209;
+            size = document.getElementById('workplaceSizeLump').value;
+
+            const otMult = size === 'over5' ? 1.5 : 1.0;
+            const totalConvertedHours = mHours + (contractOtH * otMult);
+            hourly = totalConvertedHours > 0 ? (totalPay / totalConvertedHours) : 0;
+            fixedOtPay = Math.round(hourly * contractOtH * otMult);
+            coveredOtHours = contractOtH;
+        }
+
+        const roundedHourly = Math.round(hourly);
+        document.getElementById('hourlyAndCapText').textContent =
+            `${roundedHourly.toLocaleString()}원 · 연장 ${coveredOtHours.toFixed(1)}시간분`;
+
+        const actOt = safePositive(document.getElementById('actualOtHours').value);
+        const actNight = safePositive(document.getElementById('actualNightHours').value);
+        const actHol8 = safePositive(document.getElementById('actualHol8Hours').value);
+        const actHolOver8 = safePositive(document.getElementById('actualHolOver8Hours').value);
+
+        const multOt = size === 'over5' ? 1.5 : 1.0;
+        const multNight = size === 'over5' ? 0.5 : 0.0;
+        const multHol8 = size === 'over5' ? 1.5 : 1.0;
+        const multHolOver8 = size === 'over5' ? 2.0 : 1.0;
+
+        const actualTotal = Math.round(
+            (hourly * actOt * multOt) +
+            (hourly * actNight * multNight) +
+            (hourly * actHol8 * multHol8) +
+            (hourly * actHolOver8 * multHolOver8)
+        );
+
+        const diff = actualTotal - Math.round(fixedOtPay);
+
+        document.getElementById('actualTotalPay').textContent = actualTotal.toLocaleString() + '원';
+        document.getElementById('includedOtPay').textContent = Math.round(fixedOtPay).toLocaleString() + '원';
+        document.getElementById('hoursCompareText').textContent =
+            `약정 ${coveredOtHours.toFixed(1)}h vs 실제 ${actOt}h`;
+
+        const diffEl = document.getElementById('diffAmount');
+        const labelEl = document.getElementById('resultStatusLabel');
+        const subEl = document.getElementById('resultSubInfo');
+        const diagBox = document.getElementById('diagnosisBox');
+
+        if (diff > 0) {
+            labelEl.textContent = '고정수당 초과분 · 추가 청구 가능 예상 차액';
+            diffEl.textContent = '+' + diff.toLocaleString() + '원';
+            diffEl.className = 'total-amount deficit';
+            subEl.textContent = '포괄임금제라도 약정 시간을 넘긴 실제 근무분은 별도 지급해야 합니다';
+        } else {
+            labelEl.textContent = '약정된 고정연장수당 범위 내 근무';
+            diffEl.textContent = '0원 (약정 내)';
+            diffEl.className = 'total-amount covered';
+            subEl.textContent = `고정수당 여유분 약 ${Math.abs(diff).toLocaleString()}원 (단, 최저임금 위반 여부 별도 확인)`;
+        }
+
+        let diag = '';
+        let isAlert = false;
+
+        if (hourly > 0 && roundedHourly < MIN_WAGE_2027) {
+            isAlert = true;
+            diag = `⚠️ 최저임금 위반 소지: 환산된 통상시급(${roundedHourly.toLocaleString()}원)이 2027년 최저시급(10,700원)보다 낮습니다. 고정연장수당을 뺀 기본 통상시급 자체가 최저임금 이상이어야 유효합니다.`;
+        } else if (diff > 0 && (actNight > 0 || actHol8 > 0 || actHolOver8 > 0)) {
+            isAlert = true;
+            diag = `포괄임금 계약서에 '고정연장수당'만 있고 야간·휴일수당 약정이 없거나 한도를 초과했습니다. 출퇴근 기록(교통카드, 메신저, PC 로그 등)을 확보하면 차액 ${diff.toLocaleString()}원 청구가 가능합니다.`;
+        } else if (diff > 0) {
+            isAlert = true;
+            diag = `계약된 고정연장(${coveredOtHours.toFixed(1)}시간)보다 실제 연장근무(${actOt}시간)가 더 많습니다. 포괄임금제라도 약정 시간을 초과한 연장근로수당(${diff.toLocaleString()}원)을 안 주는 것은 임금체불에 해당합니다.`;
+        } else {
+            diag = `현재 입력 기준으로는 고정연장수당 범위 안쪽입니다. 다만 ① 근로계약서에 연장시간·수당액이 명확히 적혀 있는지, ② 출퇴근 시간 산정이 가능함에도 일방적으로 수당을 깎고 있지는 않은지 확인하세요.`;
+        }
+
+        diagBox.className = isAlert ? 'fact-diagnosis alert' : 'fact-diagnosis';
+        document.getElementById('diagnosisText').textContent = diag;
+
+        lastSummaryText =
+`[팩트만콕 공식 계산기 · EP. 5 포괄임금제 진단 결과 (2027년 기준)]
+· 환산 통상시급: ${roundedHourly.toLocaleString()}원 (${size === 'over5' ? '5인 이상' : '5인 미만'})
+· 계약상 고정연장수당: ${Math.round(fixedOtPay).toLocaleString()}원 (약정 ${coveredOtHours.toFixed(1)}h 상당)
+· 실제 근무 법정수당: ${actualTotal.toLocaleString()}원 (연장 ${actOt}h / 야간 ${actNight}h / 휴일 ${actHol8 + actHolOver8}h)
+▶ 추가 청구 가능 예상 차액: ${diff > 0 ? diff.toLocaleString() + '원' : '0원 (약정 범위 내)'}
+
+※ 포괄임금제 팩트체크 기준 확인 (CC BY-NC-ND): https://blog.naver.com/facts_only/224481053059`;
+    }
+
+    function showToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copyResult() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastSummaryText).then(showToast).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
+    }
+
+    function fallbackCopy() {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = lastSummaryText;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast();
+        } catch (e) {}
+    }
+
+    calculate();
+</script>
+</body>
+</html>
